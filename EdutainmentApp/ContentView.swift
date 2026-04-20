@@ -34,18 +34,20 @@ struct Settings: View {
             startGame(upperNumberLimit, selectedCountOfQuestions)
         }
     }
-    
 }
 
 struct GameView: View {
-    let numberLimit = 10
-    let questionsCount: Int = 10
+    let numberLimit: Int
+    let questionsCount: Int
     
     @State private var num1 = 0
     @State private var num2 = 0
     
     @State private var answer = ""
     @State private var score = 0
+    
+    @State private var alertMessage = ""
+    @State private var showingAlert = false
     
     
     var body: some View {
@@ -77,6 +79,9 @@ struct GameView: View {
                         .background(.blue.opacity(0.4))
                 }
             }
+            .onAppear {
+                generateQuestion()
+            }
             
             Spacer()
             
@@ -90,6 +95,17 @@ struct GameView: View {
             
             Spacer()
             Spacer()
+            
+            Button("Check Answer") {
+                checkAnswer()
+                
+            }
+            .font(.title2.bold())
+            .padding()
+            .buttonStyle(.borderedProminent)
+            .tint(.green.opacity(0.5))
+            
+
         }
     }
     
@@ -97,14 +113,36 @@ struct GameView: View {
         num1 = Int.random(in: 2...numberLimit)
         num2 = Int.random(in: 2...numberLimit)
     }
+    
+    func checkAnswer() {
+        let answerNum = Int(answer) ?? 0
+        if num1 * num2 == answerNum {
+            score += 1
+            alertMessage = "Correct!"
+        } else {
+            score = (score != 0) ? score - 1 : 0
+            alertMessage = "InCorrect"
+        }
+        showingAlert = true
+        answer = ""
+        generateQuestion()
+    }
 }
 
 struct ContentView: View {
-    @State private var stateOfGame = false
+    @State private var stateOfGame: Bool = false
+    @State private var savedLimit: Int = 10
+    @State private var savedCount: Int = 5
     
     var body: some View {
-        VStack {
-            GameView()
+        if !stateOfGame {
+            Settings { limit, count in
+                savedLimit = limit
+                savedCount = count
+                stateOfGame = true
+            }
+        } else {
+            GameView(numberLimit: savedLimit, questionsCount: savedCount)
         }
     }
 }
